@@ -15,29 +15,39 @@ body{display:grid;place-items:center;padding:12px}button,input{font:inherit}butt
 .touch-controls{position:absolute;bottom:14px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:end;pointer-events:auto}.dpad button{width:39px;height:34px;background:#18271dcc;border:1px solid #9bab8a;color:#f0dfab;font-size:14px;touch-action:none}.dpad>button{display:block;margin:auto}.dpad div{display:flex;gap:3px}.action{width:57px;height:57px;border-radius:50%;background:#e7c579;color:#25352a;border:3px solid #fff0c2;font:800 15px 'DM Mono',monospace;box-shadow:0 4px #987b45;touch-action:none}.action small{font-size:7px}.hint{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);font:7px 'DM Mono',monospace;letter-spacing:1px;color:#d8e2c4aa;white-space:nowrap}
 .mini-panel{text-align:center}.mini-panel p{margin:auto}.mini-star{display:inline-grid;place-items:center;width:55px;height:55px;margin:12px 5px;background:#314a3b;border:1px solid #9eaa79;color:#f2d48b;font-size:25px;cursor:pointer}.mini-star:active{transform:scale(.9)}#mini-play{min-height:85px}
 footer{height:38px;border:0;border-top:1px solid #394d3f;font-size:8px}footer button{background:none;border:1px solid #506454;padding:5px 8px;color:#d7dfcf;font:8px 'DM Mono',monospace}
-@media(max-width:560px){
+@media(max-width:760px){
 body{padding:0}
 #game-shell{border:0;width:100%;min-height:100dvh;display:flex;flex-direction:column}
-#stage{aspect-ratio:16/9;height:auto;min-height:0;max-height:none;flex:0 0 auto;display:block;overflow:hidden}
-#game{width:100%;height:100%;aspect-ratio:16/9;display:block}
-.topbar{height:48px;padding:0 12px}.menu-card{padding:20px}.panel{padding:18px}
-.quest-card{top:7px;left:7px;padding:7px 9px;max-width:215px}.inventory{top:7px;right:7px}
-.hint{display:none}.touch-controls{bottom:9px}.dpad button{width:43px;height:37px}.action{width:61px;height:61px}
-.dialogue{z-index:20;bottom:10px;left:3%;right:3%;padding:12px 14px}
-.dialogue p{padding-right:4px;margin-bottom:10px}
-.dialogue button{position:relative;z-index:2;min-height:42px;min-width:88px;padding:8px 10px;touch-action:manipulation}
-#hud{z-index:5}
+.topbar{height:44px;padding:0 12px;flex:0 0 auto}
+#stage{width:100%;height:auto;aspect-ratio:16/9;min-height:0;max-height:none;flex:0 0 auto;overflow:hidden}
+#game{display:block;width:100%;height:100%;aspect-ratio:16/9}
+.menu-card{padding:20px}.panel{padding:18px}
+.quest-card{top:7px;left:7px;padding:7px 9px;max-width:215px}
+.inventory{top:7px;right:7px}
+.hint{display:none}
+.touch-controls{bottom:9px}
+.dpad button{width:43px;height:37px}
+.action{width:61px;height:61px}
+.dialogue{z-index:100;bottom:10px;left:3%;right:3%;padding:10px 14px}
+.dialogue p{padding-right:4px;margin:6px 0 8px}
+.dialogue button{position:relative;z-index:101;min-height:40px;min-width:88px;padding:8px 10px;touch-action:manipulation}
 #stage.dialogue-open .touch-controls,#stage.dialogue-open .hint{display:none!important}
-footer{margin-top:auto}
+footer{height:34px;margin-top:auto;flex:0 0 auto}
 }
-@media(hover:hover) and (pointer:fine){.touch-controls{opacity:.45}.touch-controls:hover{opacity:1}}
-
-/* Dialogue always sits above the game HUD; controls never cover its continue action. */
-.dialogue{z-index:20;pointer-events:auto}
-.dialogue button{pointer-events:auto;touch-action:manipulation;position:relative;z-index:21;min-height:40px;padding:8px 12px}
-#hud{z-index:5}
-#stage.dialogue-open .touch-controls,#stage.dialogue-open .hint{display:none!important}
-
+@media(max-width:760px) and (orientation:landscape){
+body{min-height:100dvh;display:block}
+#game-shell{min-height:100dvh;height:100dvh}
+.topbar{height:38px}
+#stage{flex:1 1 auto;min-height:0;height:auto;aspect-ratio:auto;display:flex;align-items:center;justify-content:center}
+#game{width:100%;height:100%;max-height:calc(100dvh - 72px);object-fit:contain;aspect-ratio:16/9}
+footer{height:34px}
+.quest-card{top:6px;left:8px}
+.inventory{top:6px;right:8px}
+.touch-controls{bottom:8px}
+.dialogue{left:18%;right:18%;bottom:8px;padding:8px 14px}
+.dialogue p{font-size:12px;line-height:1.35;margin:5px 0}
+.dialogue button{min-height:36px}
+}
 /* Dialogue input fix: keep the panel and its continue button above every HUD layer. */
 #dialogue{
   z-index:100;
@@ -57,3 +67,20 @@ footer{margin-top:auto}
 #stage.dialogue-open .touch-controls,
 #stage.dialogue-open .hint{display:none!important;pointer-events:none!important}
 #stage.dialogue-open #dialogue{bottom:12px}
+
+/* Landscape play layout: preserve a 16:9 playfield and keep HUD controls reachable. */
+@media (orientation:landscape) and (max-height:500px){
+  body{padding:0}
+  #game-shell{height:100dvh;min-height:100dvh}
+  #stage{min-height:0}
+  .quest-card small{font-size:7px}
+  .quest-card b{font-size:10px}
+}
+
+#rotate-hint{display:none}
+@media(max-width:760px) and (orientation:portrait){
+  #rotate-hint{display:flex;align-items:center;justify-content:center;gap:10px;flex-direction:column;text-align:center;position:fixed;inset:0;z-index:999;background:#14231b;color:#e9eadc;padding:24px}
+  #rotate-hint span{font-size:42px;color:#efc879}
+  #rotate-hint b{font:700 12px 'DM Mono',monospace;letter-spacing:2px}
+  #rotate-hint small{max-width:250px;color:#a6b3a3;font-size:12px;line-height:1.5}
+}
