@@ -58,12 +58,35 @@
     const o=state.near;if(!o){toast("Tidak ada apa-apa di dekatmu.");return;}
     if(o.type==="pickup"){o.visible=false;state.memories++;$("item-count").textContent=state.memories;$("quest-progress").textContent=`${state.memories} / 3 kenangan ditemukan`;toast("✦ "+(state.memories===1?"Kamu menemukan sebuah kenangan!":"Kenangan terkumpul!"));if(state.memories===3){state.quest=1;$("quest-title").textContent="Kembali temui Mira";toast("Jurnal diperbarui: temui Mira!");}return;}
     if(o.type==="arcade"){startMini();return;}
-    if(o===E.world.npc){if(state.memories<3){openDialogue("MIRA",["Hei, petualang! Aku sedang mengumpulkan tiga kenangan kecil untuk seseorang yang sangat spesial.","Katanya, kenangan itu tersebar di sekitar tempat ini. Coba cari yang berkilau, ya!","Kalau sudah terkumpul, kembali temui aku. Ada sesuatu yang ingin kuberikan."]);}else{openDialogue("MIRA",["Kamu berhasil mengumpulkan semuanya!","Setiap kenangan punya cerita. Dan hari ini, cerita paling indah adalah tentang kamu.","Ayo, ada satu kejutan terakhir menunggumu..."]);setTimeout(()=>{if(state.scene==="world")finishQuest();},3000);}}
+    if(o===E.world.npc){
+      if(state.memories<3){
+        openDialogue("MIRA",["Hei, petualang! Aku sedang mengumpulkan tiga kenangan kecil untuk seseorang yang sangat spesial.","Katanya, kenangan itu tersebar di sekitar tempat ini. Coba cari yang berkilau, ya!","Kalau sudah terkumpul, kembali temui aku. Ada sesuatu yang ingin kuberikan."]);
+      }else{
+        openDialogue("MIRA",["Kamu berhasil mengumpulkan semuanya!","Setiap kenangan punya cerita. Dan hari ini, cerita paling indah adalah tentang kamu.","Ayo, ada satu kejutan terakhir menunggumu..."],finishQuest);
+      }
+    }
   }
-  let dialogLines=[],dialogIndex=0;
-  function openDialogue(name,lines){dialogLines=lines;dialogIndex=0;$("speaker").textContent=name;$("dialogue-text").textContent=lines[0];show("dialogue");$("stage").classList.add("dialogue-open");state.scene="dialogue";}
-  function nextDialogue(){dialogIndex++;if(dialogIndex>=dialogLines.length){hide("dialogue");$("stage").classList.remove("dialogue-open");state.scene="world";return;}$("dialogue-text").textContent=dialogLines[dialogIndex];}
-  function finishQuest(){state.scene="world";openDialogue("A LITTLE SURPRISE",["Kamu sudah sampai di akhir petualangan kecil ini.","Tapi hadiah terbaik bukanlah benda yang bisa disimpan di tas...","Selamat ulang tahun. Semoga hari-harimu selalu dipenuhi hal-hal baik. ♥"]);$("status-text").textContent="QUEST COMPLETE · HAPPY BIRTHDAY";}
+  let dialogLines=[],dialogIndex=0,dialogOnComplete=null;
+  function openDialogue(name,lines,onComplete=null){
+    dialogLines=lines;dialogIndex=0;dialogOnComplete=onComplete;
+    $("speaker").textContent=name;$("dialogue-text").textContent=lines[0];
+    show("dialogue");$("stage").classList.add("dialogue-open");state.scene="dialogue";
+  }
+  function nextDialogue(){
+    if(state.scene!=="dialogue")return;
+    dialogIndex++;
+    if(dialogIndex>=dialogLines.length){
+      hide("dialogue");$("stage").classList.remove("dialogue-open");state.scene="world";
+      const callback=dialogOnComplete;dialogOnComplete=null;
+      if(callback)callback();
+      return;
+    }
+    $("dialogue-text").textContent=dialogLines[dialogIndex];
+  }
+  function finishQuest(){
+    openDialogue("A LITTLE SURPRISE",["Kamu sudah sampai di akhir petualangan kecil ini.","Tapi hadiah terbaik bukanlah benda yang bisa disimpan di tas...","Selamat ulang tahun. Semoga hari-harimu selalu dipenuhi hal-hal baik. ♥"]);
+    $("status-text").textContent="QUEST COMPLETE · HAPPY BIRTHDAY";
+  }
   function startMini(){state.scene="mini";state.miniScore=0;$("mini-title").textContent="Star Catch";$("mini-copy").textContent="Tangkap 3 bintang dengan mengetuknya.";const play=$("mini-play");play.innerHTML="";for(let i=0;i<5;i++){const b=document.createElement("button");b.className="mini-star";b.textContent="✦";b.onclick=()=>{if(b.disabled)return;b.disabled=true;b.style.opacity=".25";state.miniScore++;if(state.miniScore>=3){$("mini-copy").textContent="Hebat! Kamu menangkap cukup banyak bintang.";toast("Mini-game selesai!");}};play.appendChild(b);}show("mini-overlay");}
   function closeMini(){hide("mini-overlay");state.scene="world";toast("Bintang-bintang tersimpan di hatimu.");}
   function update(dt){
@@ -82,11 +105,19 @@
   function load(){try{const d=JSON.parse(localStorage.getItem("birthdayQuestSave"));if(!d)return false;Object.assign(state,{memories:d.memories||0,heroName:d.heroName||"Adventurer",hair:d.hair||state.hair,shirt:d.shirt||state.shirt});player.x=d.x||player.x;player.y=d.y||player.y;$("item-count").textContent=state.memories;$("quest-progress").textContent=`${state.memories} / 3 kenangan ditemukan`;if(state.memories>=3){state.quest=1;$("quest-title").textContent="Kembali temui Mira";}return true;}catch(e){return false;}}
   $("start-btn").onclick=()=>{hide("screen-menu");show("screen-create");drawPreview();};
   $("enter-world").onclick=()=>{state.heroName=$("hero-name").value.trim()||"Adventurer";beginWorld();};
-  $("dialogue-next").onclick=nextDialogue;$("mini-close").onclick=closeMini;$("save-btn").onclick=save;
+  $("dialogue-next").addEventListener("click",e=>{e.preventDefault();e.stopPropagation();nextDialogue();});
+  $("dialogue-next").addEventListener("pointerup",e=>{e.stopPropagation();});
+  $("mini-close").onclick=closeMini;$("save-btn").onclick=save;
   function drawPreview(){const c=$("avatar-preview").getContext("2d");c.imageSmoothingEnabled=false;c.clearRect(0,0,96,112);c.fillStyle="#263d31";c.fillRect(0,0,96,112);drawPerson(c,41,39,state.shirt,state.hair);}
   document.querySelectorAll("#hair-swatches button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#hair-swatches button").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");state.hair=b.dataset.color;drawPreview();});
   document.querySelectorAll("#shirt-swatches button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#shirt-swatches button").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");state.shirt=b.dataset.color;drawPreview();});
-  window.addEventListener("keydown",e=>{const key=e.key.toLowerCase();if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(key))e.preventDefault();E.keys.add(key);if(key==="e"||key===" "){if(state.scene==="dialogue")nextDialogue();else if(state.scene==="world")interact();}});
+  window.addEventListener("keydown",e=>{
+    const key=e.key.toLowerCase();
+    if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(key))e.preventDefault();
+    E.keys.add(key);
+    if((key==="e"||key===" ")&&state.scene==="dialogue"){e.preventDefault();nextDialogue();}
+    else if((key==="e"||key===" ")&&state.scene==="world")interact();
+  });
   window.addEventListener("keyup",e=>E.keys.delete(e.key.toLowerCase()));
   document.querySelectorAll("[data-dir]").forEach(b=>{const d=b.dataset.dir;const on=e=>{e.preventDefault();E.touch.add(d);};const off=e=>{e.preventDefault();E.touch.delete(d);};b.addEventListener("pointerdown",on);b.addEventListener("pointerup",off);b.addEventListener("pointerleave",off);b.addEventListener("pointercancel",off);});
   $("action-btn").addEventListener("pointerdown",e=>{e.preventDefault();interact();});
